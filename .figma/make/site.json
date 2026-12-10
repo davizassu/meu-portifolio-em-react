@@ -1,0 +1,11 @@
+{
+  "title": "Portifólio",
+  "description": "Showcase professional skills, projects, and expertise through an interactive portfolio featuring detailed project insights and visually engaging design.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
