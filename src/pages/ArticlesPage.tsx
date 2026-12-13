@@ -1,65 +1,53 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Icons from "../components/Icons";
 import SectionCard from "../components/SectionCard";
 import Tag from "../components/Tag";
-import { fetchTechArticles } from "../services/devtoApi";
-import type { DevArticle } from "../types/portfolio";
+import { buscarArtigos } from "../services/devtoApi";
+import { Artigo } from "../types/portfolio";
 
-const TOPIC_FILTERS = [
-  { id: "programming", label: "Programação" },
-  { id: "python", label: "Python" },
-  { id: "javascript", label: "JavaScript" },
-  { id: "react", label: "React" },
-  { id: "ai", label: "IA & Dados" },
+const topicos = [
+  { id: "programming", nome: "Programação" },
+  { id: "python", nome: "Python" },
+  { id: "javascript", nome: "JavaScript" },
+  { id: "react", nome: "React" },
+  { id: "ai", nome: "IA & Dados" },
 ];
 
 export default function ArticlesPage() {
-  const [selectedTag, setSelectedTag] = useState("programming");
-  const [searchTerm, setSearchTerm] = useState("");
-  const [articles, setArticles] = useState<DevArticle[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [topico, setTopico] = useState("programming");
+  const [busca, setBusca] = useState("");
+  const [artigos, setArtigos] = useState<Artigo[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState("");
 
-  const loadArticles = useCallback(
-    (tagToFetch: string, signal?: AbortSignal) => {
-      setLoading(true);
-      setError(null);
-      fetchTechArticles(tagToFetch, 12, signal)
-        .then((data) => {
-          setArticles(data);
-          setLoading(false);
-        })
-        .catch((err: unknown) => {
-          if (err instanceof DOMException && err.name === "AbortError") return;
-          const message =
-            err instanceof Error
-              ? err.message
-              : "Não foi possível buscar os artigos da API pública.";
-          setError(message);
-          setLoading(false);
-        });
-    },
-    []
-  );
+  async function carregarArtigos(tagEscolhida: string) {
+    try {
+      setCarregando(true);
+      setErro("");
+      const dados = await buscarArtigos(tagEscolhida, 12);
+      setArtigos(dados);
+    } catch {
+      setErro("Não foi possível buscar os artigos da API pública.");
+    } finally {
+      setCarregando(false);
+    }
+  }
 
   useEffect(() => {
-    const controller = new AbortController();
-    loadArticles(selectedTag, controller.signal);
-    return () => controller.abort();
-  }, [selectedTag, loadArticles]);
+    carregarArtigos(topico);
+  }, [topico]);
 
-  const filteredArticles = useMemo(() => {
-    const query = searchTerm.trim().toLowerCase();
-    if (!query) return articles;
-    return articles.filter(
-      (article) =>
-        article.title.toLowerCase().includes(query) ||
-        article.description.toLowerCase().includes(query) ||
-        article.user.name.toLowerCase().includes(query) ||
-        article.tag_list.some((t) => t.toLowerCase().includes(query))
+  const termo = busca.trim().toLowerCase();
+  const artigosFiltrados = artigos.filter((artigo) => {
+    if (!termo) return true;
+    return (
+      artigo.title.toLowerCase().includes(termo) ||
+      artigo.description.toLowerCase().includes(termo) ||
+      artigo.user.name.toLowerCase().includes(termo) ||
+      artigo.tag_list.some((tag) => tag.toLowerCase().includes(termo))
     );
-  }, [articles, searchTerm]);
+  });
 
   return (
     <div
@@ -85,24 +73,23 @@ export default function ArticlesPage() {
         </p>
       </div>
 
-      {/* Filters & Search */}
       <SectionCard className="mb-8">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por tópico">
-            {TOPIC_FILTERS.map((topic) => {
-              const active = selectedTag === topic.id;
+          <div className="flex flex-wrap gap-2">
+            {topicos.map((item) => {
+              const ativo = topico === item.id;
               return (
                 <button
-                  key={topic.id}
+                  key={item.id}
                   type="button"
-                  onClick={() => setSelectedTag(topic.id)}
+                  onClick={() => setTopico(item.id)}
                   className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all border ${
-                    active
+                    ativo
                       ? "bg-[#f0197d] border-[#f0197d] text-white shadow-md shadow-[#f0197d]/25"
                       : "bg-white/5 border-white/10 text-white/70 hover:text-white hover:border-white/25"
                   }`}
                 >
-                  {topic.label}
+                  {item.nome}
                 </button>
               );
             })}
@@ -114,19 +101,17 @@ export default function ArticlesPage() {
             </span>
             <input
               type="search"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              value={busca}
+              onChange={(e) => setBusca(e.target.value)}
               placeholder="Buscar título, autor ou tag..."
-              aria-label="Buscar artigos carregados"
               className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#0d0d10] border border-white/12 text-xs sm:text-sm text-white placeholder:text-white/35 focus:outline-none focus:border-[#f0197d] transition-colors"
             />
           </div>
         </div>
       </SectionCard>
 
-      {/* Loading State */}
-      {loading && (
-        <div aria-live="polite" aria-busy="true">
+      {carregando && (
+        <div>
           <div className="flex items-center gap-3 text-xs text-[#67e8f9] uppercase tracking-widest mb-4">
             <span className="w-4 h-4 rounded-full border-2 border-[#67e8f9] border-t-transparent animate-spin" />
             Carregando publicações em tempo real...
@@ -150,8 +135,7 @@ export default function ArticlesPage() {
         </div>
       )}
 
-      {/* Error State */}
-      {!loading && error && (
+      {!carregando && erro && (
         <SectionCard className="border-red-500/35 bg-red-500/5 text-center py-10">
           <div className="w-12 h-12 rounded-2xl bg-red-500/15 border border-red-500/30 text-red-400 flex items-center justify-center mx-auto mb-4">
             <Icons.Alert />
@@ -162,10 +146,10 @@ export default function ArticlesPage() {
           >
             Falha na comunicação com a API
           </h2>
-          <p className="text-sm text-white/65 max-w-md mx-auto mb-6">{error}</p>
+          <p className="text-sm text-white/65 max-w-md mx-auto mb-6">{erro}</p>
           <button
             type="button"
-            onClick={() => loadArticles(selectedTag)}
+            onClick={() => carregarArtigos(topico)}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#f0197d] hover:bg-[#d8156f] text-white text-xs font-bold uppercase tracking-wider transition-colors"
           >
             <Icons.Refresh /> Tentar novamente
@@ -173,17 +157,16 @@ export default function ArticlesPage() {
         </SectionCard>
       )}
 
-      {/* Empty Search Result */}
-      {!loading && !error && filteredArticles.length === 0 && (
+      {!carregando && !erro && artigosFiltrados.length === 0 && (
         <SectionCard className="text-center py-10">
           <p className="text-white/70 text-sm mb-3">
             Nenhum artigo encontrado para{" "}
-            <strong className="text-white">&quot;{searchTerm}&quot;</strong>{" "}
-            neste tópico.
+            <strong className="text-white">&quot;{busca}&quot;</strong> neste
+            tópico.
           </p>
           <button
             type="button"
-            onClick={() => setSearchTerm("")}
+            onClick={() => setBusca("")}
             className="text-xs font-bold uppercase tracking-wider text-[#f0197d] hover:underline"
           >
             Limpar filtro de busca
@@ -191,23 +174,22 @@ export default function ArticlesPage() {
         </SectionCard>
       )}
 
-      {/* Dynamic Articles Grid */}
-      {!loading && !error && filteredArticles.length > 0 && (
+      {!carregando && !erro && artigosFiltrados.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredArticles.map((article) => {
-            const cover = article.cover_image || article.social_image;
+          {artigosFiltrados.map((artigo) => {
+            const capa = artigo.cover_image || artigo.social_image;
             return (
               <Link
-                key={article.id}
-                to={`/artigos/${article.id}`}
+                key={artigo.id}
+                to={`/artigos/${artigo.id}`}
                 className="rounded-2xl border border-white/8 bg-[#16161c] hover:border-[#f0197d]/50 hover:bg-[#1e1e28] transition-all overflow-hidden flex flex-col justify-between group"
               >
                 <div>
-                  {cover ? (
+                  {capa ? (
                     <div className="h-36 w-full overflow-hidden bg-[#0d0d10] border-b border-white/8">
                       <img
-                        src={cover}
-                        alt={article.title}
+                        src={capa}
+                        alt={artigo.title}
                         loading="lazy"
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                       />
@@ -221,36 +203,36 @@ export default function ArticlesPage() {
                   <div className="p-5">
                     <div className="flex items-center justify-between gap-2 mb-3">
                       <Tag
-                        label={`#${article.tag_list[0] || selectedTag}`}
-                        color="purple"
+                        texto={`#${artigo.tag_list[0] || topico}`}
+                        cor="roxo"
                       />
                       <span className="inline-flex items-center gap-1 text-[11px] text-white/45">
-                        <Icons.Clock /> {article.reading_time_minutes} min
+                        <Icons.Clock /> {artigo.reading_time_minutes} min
                       </span>
                     </div>
 
                     <h2 className="font-bold text-base text-white group-hover:text-[#f0197d] transition-colors line-clamp-2 mb-2">
-                      {article.title}
+                      {artigo.title}
                     </h2>
                     <p className="text-xs text-white/60 line-clamp-3 leading-relaxed">
-                      {article.description}
+                      {artigo.description}
                     </p>
                   </div>
                 </div>
 
                 <div className="px-5 pb-4 pt-3 border-t border-white/8 flex items-center justify-between text-xs text-white/50">
                   <div className="flex items-center gap-2 min-w-0">
-                    {article.user.profile_image_90 && (
+                    {artigo.user.profile_image_90 && (
                       <img
-                        src={article.user.profile_image_90}
-                        alt={article.user.name}
+                        src={artigo.user.profile_image_90}
+                        alt={artigo.user.name}
                         className="w-5 h-5 rounded-full object-cover border border-white/15"
                       />
                     )}
-                    <span className="truncate">{article.user.name}</span>
+                    <span className="truncate">{artigo.user.name}</span>
                   </div>
                   <span className="inline-flex items-center gap-1 text-[#f0197d] flex-shrink-0">
-                    <Icons.Heart /> {article.public_reactions_count}
+                    <Icons.Heart /> {artigo.public_reactions_count}
                   </span>
                 </div>
               </Link>

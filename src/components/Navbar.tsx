@@ -2,14 +2,14 @@ import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import Icons from "./Icons";
 
-const navItems = [
-  { to: "/", label: "Início", end: true },
-  { to: "/artigos", label: "Radar Tech", end: false },
-  { to: "/sobre", label: "Sobre", end: false },
+const links = [
+  { rota: "/", nome: "Início" },
+  { rota: "/artigos", nome: "Radar Tech" },
+  { rota: "/sobre", nome: "Sobre" },
 ];
 
 export default function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuAberto, setMenuAberto] = useState(false);
 
   return (
     <header
@@ -19,7 +19,7 @@ export default function Navbar() {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <Link
           to="/"
-          onClick={() => setMenuOpen(false)}
+          onClick={() => setMenuAberto(false)}
           className="flex items-center gap-2.5 group"
         >
           <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#f0197d] to-[#7c3aed] flex items-center justify-center text-white font-black text-xs shadow-lg shadow-[#f0197d]/20">
@@ -38,13 +38,12 @@ export default function Navbar() {
           </div>
         </Link>
 
-        {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center gap-2" aria-label="Navegação principal">
-          {navItems.map((item) => (
+        <nav className="hidden md:flex items-center gap-2">
+          {links.map((item) => (
             <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
+              key={item.rota}
+              to={item.rota}
+              end={item.rota === "/"}
               className={({ isActive }) =>
                 `px-4 py-2 rounded-full text-xs font-semibold uppercase tracking-widest transition-all ${
                   isActive
@@ -53,35 +52,28 @@ export default function Navbar() {
                 }`
               }
             >
-              {item.label}
+              {item.nome}
             </NavLink>
           ))}
         </nav>
 
-        {/* Mobile Hamburger */}
         <button
           type="button"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-expanded={menuOpen}
-          aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
+          onClick={() => setMenuAberto(!menuAberto)}
           className="md:hidden p-2 rounded-xl border border-white/10 bg-[#16161c] text-white/80 hover:text-white hover:border-[#f0197d]/40 transition-colors"
         >
-          {menuOpen ? <Icons.Close /> : <Icons.Menu />}
+          {menuAberto ? <Icons.Close /> : <Icons.Menu />}
         </button>
       </div>
 
-      {/* Mobile Dropdown */}
-      {menuOpen && (
-        <nav
-          aria-label="Navegação mobile"
-          className="md:hidden border-t border-white/8 bg-[#121218] px-4 py-4 flex flex-col gap-2"
-        >
-          {navItems.map((item) => (
+      {menuAberto && (
+        <nav className="md:hidden border-t border-white/8 bg-[#121218] px-4 py-4 flex flex-col gap-2">
+          {links.map((item) => (
             <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              onClick={() => setMenuOpen(false)}
+              key={item.rota}
+              to={item.rota}
+              end={item.rota === "/"}
+              onClick={() => setMenuAberto(false)}
               className={({ isActive }) =>
                 `px-4 py-3 rounded-xl text-xs font-semibold uppercase tracking-widest transition-all ${
                   isActive
@@ -90,7 +82,7 @@ export default function Navbar() {
                 }`
               }
             >
-              {item.label}
+              {item.nome}
             </NavLink>
           ))}
         </nav>

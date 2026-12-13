@@ -14,7 +14,6 @@ export default function AboutPage() {
         sobre mim &amp; competências
       </p>
 
-      {/* Profile Overview */}
       <SectionCard className="mb-8 relative overflow-hidden">
         <div className="absolute -top-10 -right-10 w-72 h-72 rounded-full bg-[#7c3aed]/10 blur-3xl pointer-events-none" />
         <div className="flex flex-col md:flex-row gap-6 md:gap-8 items-start">
@@ -64,7 +63,6 @@ export default function AboutPage() {
         </div>
       </SectionCard>
 
-      {/* Skills Matrix */}
       <h2
         className="text-2xl sm:text-3xl font-black uppercase mb-4"
         style={{ fontFamily: "var(--font-display)" }}
@@ -73,7 +71,6 @@ export default function AboutPage() {
       </h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
-        {/* Card A: Linguagens */}
         <SectionCard>
           <div className="flex items-center gap-2 mb-4">
             <span className="text-[#f0197d]">
@@ -99,7 +96,6 @@ export default function AboutPage() {
           </div>
         </SectionCard>
 
-        {/* Card B: Dados & Arq. */}
         <SectionCard>
           <div className="flex items-center gap-2 mb-4">
             <span className="text-[#67e8f9]">
@@ -113,15 +109,14 @@ export default function AboutPage() {
             </h3>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Tag label="SQL" color="cyan" />
-            <Tag label="Modelagem Relacional" color="cyan" />
-            <Tag label="MySQL" color="blue" />
-            <Tag label="PostgreSQL" color="blue" />
-            <Tag label="Foreign Keys" color="purple" />
+            <Tag texto="SQL" cor="ciano" />
+            <Tag texto="Modelagem Relacional" cor="ciano" />
+            <Tag texto="MySQL" cor="azul" />
+            <Tag texto="PostgreSQL" cor="azul" />
+            <Tag texto="Foreign Keys" cor="roxo" />
           </div>
         </SectionCard>
 
-        {/* Card C: Ferramentas */}
         <SectionCard>
           <div className="flex items-center gap-2 mb-4">
             <span className="text-[#f0197d]">
@@ -150,7 +145,6 @@ export default function AboutPage() {
           </div>
         </SectionCard>
 
-        {/* Card D: Softwares */}
         <SectionCard>
           <div className="flex items-center gap-2 mb-4">
             <span className="text-[#93c5fd]">
@@ -179,7 +173,6 @@ export default function AboutPage() {
           </div>
         </SectionCard>
 
-        {/* Card E: Estratégia & Produto */}
         <SectionCard className="md:col-span-2">
           <div className="flex items-center gap-2 mb-4">
             <span className="text-[#f0197d]">
@@ -199,13 +192,12 @@ export default function AboutPage() {
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[#a78bfa] text-[#a78bfa] bg-[#7c3aed]/10 text-xs font-semibold">
               <Icons.Pitch /> Pitch de Produto
             </span>
-            <Tag label="Ideação & Escopo" color="blue" />
-            <Tag label="Levantamento de Requisitos" color="cyan" />
+            <Tag texto="Ideação & Escopo" cor="azul" />
+            <Tag texto="Levantamento de Requisitos" cor="ciano" />
           </div>
         </SectionCard>
       </div>
 
-      {/* CTA Banner */}
       <SectionCard className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-[#f0197d]/25">
         <div>
           <h3

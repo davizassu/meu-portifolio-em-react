@@ -9,7 +9,7 @@ import HomePage from "./pages/HomePage";
 import NotFoundPage from "./pages/NotFoundPage";
 import ProjectDetailPage from "./pages/ProjectDetailPage";
 
-function ScrollToTop() {
+function VoltarAoTopo() {
   const { pathname } = useLocation();
 
   useEffect(() => {
@@ -22,7 +22,7 @@ function ScrollToTop() {
 export default function App() {
   return (
     <BrowserRouter>
-      <ScrollToTop />
+      <VoltarAoTopo />
       <div className="min-h-screen flex flex-col bg-[#0d0d10] text-white">
         <Navbar />
         <main className="flex-1">

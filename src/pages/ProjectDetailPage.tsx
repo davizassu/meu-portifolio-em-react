@@ -2,13 +2,13 @@ import { Link, useParams } from "react-router-dom";
 import Icons from "../components/Icons";
 import SectionCard from "../components/SectionCard";
 import Tag from "../components/Tag";
-import { projectsData } from "../data/projects";
+import { projetos } from "../data/projects";
 
 export default function ProjectDetailPage() {
-  const { slug } = useParams<{ slug: string }>();
-  const project = projectsData.find((item) => item.slug === slug);
+  const { slug } = useParams();
+  const projeto = projetos.find((item) => item.slug === slug);
 
-  if (!project) {
+  if (!projeto) {
     return (
       <div
         className="px-4 sm:px-6 py-16 max-w-3xl mx-auto text-center"
@@ -38,8 +38,8 @@ export default function ProjectDetailPage() {
     );
   }
 
-  const isPink = project.accentColor === "pink";
-  const otherProject = projectsData.find((item) => item.slug !== project.slug);
+  const ehRosa = projeto.corDestaque === "rosa";
+  const outroProjeto = projetos.find((item) => item.slug !== projeto.slug);
 
   return (
     <div
@@ -49,42 +49,42 @@ export default function ProjectDetailPage() {
       <Link
         to="/"
         className={`inline-flex items-center gap-2 text-sm mb-8 hover:gap-3 transition-all ${
-          isPink ? "text-[#f0197d]" : "text-[#a78bfa]"
+          ehRosa ? "text-[#f0197d]" : "text-[#a78bfa]"
         }`}
       >
         <Icons.Back /> voltar ao portfólio
       </Link>
 
       <div>
-        <Tag label={project.category} color={isPink ? "pink" : "purple"} />
+        <Tag texto={projeto.categoria} cor={ehRosa ? "rosa" : "roxo"} />
       </div>
 
       <div className="flex items-center gap-4 mt-4 mb-2">
         <span
           className={`w-12 h-12 flex-shrink-0 rounded-2xl flex items-center justify-center border ${
-            isPink
+            ehRosa
               ? "bg-[#f0197d]/15 border-[#f0197d]/30 text-[#f0197d]"
               : "bg-[#7c3aed]/15 border-[#7c3aed]/30 text-[#a78bfa]"
           }`}
         >
-          {project.iconName === "camera" ? <Icons.Camera /> : <Icons.Bot />}
+          {projeto.icone === "camera" ? <Icons.Camera /> : <Icons.Bot />}
         </span>
         <div>
           <h1
             className="text-2xl sm:text-4xl md:text-5xl font-black uppercase leading-tight"
             style={{ fontFamily: "var(--font-display)" }}
           >
-            {project.title}
+            {projeto.titulo}
           </h1>
           <p className="text-white/45 text-xs sm:text-sm mt-1">
-            {project.subtitle}
+            {projeto.subtitulo}
           </p>
         </div>
       </div>
 
       <div className="flex flex-wrap gap-2 my-6">
-        {project.technologies.map((tech) => (
-          <Tag key={tech.label} label={tech.label} color={tech.color} />
+        {projeto.tecnologias.map((item) => (
+          <Tag key={item.nome} texto={item.nome} cor={item.cor} />
         ))}
       </div>
 
@@ -93,7 +93,7 @@ export default function ProjectDetailPage() {
           <div className="flex items-center gap-3 mb-3">
             <span
               className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold border ${
-                isPink
+                ehRosa
                   ? "bg-[#f0197d]/20 border-[#f0197d]/40 text-[#f0197d]"
                   : "bg-[#7c3aed]/20 border-[#7c3aed]/40 text-[#a78bfa]"
               }`}
@@ -109,7 +109,7 @@ export default function ProjectDetailPage() {
             </h2>
           </div>
           <p className="text-white/75 text-sm sm:text-base leading-relaxed">
-            {project.challenge}
+            {projeto.desafio}
           </p>
         </SectionCard>
 
@@ -129,7 +129,7 @@ export default function ProjectDetailPage() {
             </h2>
           </div>
           <p className="text-white/75 text-sm sm:text-base leading-relaxed">
-            {project.solution}
+            {projeto.solucao}
           </p>
         </SectionCard>
 
@@ -137,7 +137,7 @@ export default function ProjectDetailPage() {
           <div className="flex items-center gap-3 mb-3">
             <span
               className={`w-8 h-8 rounded-full flex items-center justify-center text-lg border ${
-                isPink
+                ehRosa
                   ? "bg-[#f0197d]/20 border-[#f0197d]/40 text-[#f0197d]"
                   : "bg-[#7c3aed]/20 border-[#7c3aed]/40 text-[#a78bfa]"
               }`}
@@ -152,21 +152,21 @@ export default function ProjectDetailPage() {
             </h2>
           </div>
           <p className="text-white/75 text-sm sm:text-base leading-relaxed">
-            {project.impact}
+            {projeto.impacto}
           </p>
         </SectionCard>
       </div>
 
-      {otherProject && (
+      {outroProjeto && (
         <div className="mt-10 pt-6 border-t border-white/8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <span className="text-xs uppercase tracking-widest text-white/40">
             Próximo estudo de caso
           </span>
           <Link
-            to={`/projetos/${otherProject.slug}`}
+            to={`/projetos/${outroProjeto.slug}`}
             className="inline-flex items-center gap-2 text-sm font-bold text-white hover:text-[#f0197d] transition-colors"
           >
-            {otherProject.title} <Icons.Arrow />
+            {outroProjeto.titulo} <Icons.Arrow />
           </Link>
         </div>
       )}
